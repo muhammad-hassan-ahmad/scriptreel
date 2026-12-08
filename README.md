@@ -105,6 +105,18 @@ L3 | line | Set it up in *seconds*, and it learns *your* rhythm.
 L4 | slow | Aurelo Band. Try it free today.
 ```
 
+More `# say:` examples. The names below are made up; each spelling is just a hint for the voice, not any brand's official pronunciation.
+
+| Pattern | Name on screen | Add to `script.txt` |
+|---|---|---|
+| Acronym, spelled letter by letter | QXLR | `# say: QXLR = Q X L R` |
+| Acronym, spelled letter by letter | ZBK | `# say: ZBK = Zee Bee Kay` |
+| Name with a silent letter | Psyntra | `# say: Psyntra = Syn-trah` |
+| Name with a silent letter | Knovell | `# say: Knovell = No-vell` |
+| Product name that contains a number | Velto 8 | `# say: Velto 8 = Velto Eight` |
+| Product name that contains a number | Orbin 3 | `# say: Orbin 3 = Orbin Three` |
+| Non-English name | Sorynka | `# say: Sorynka = So-rin-kah` |
+
 | style | what you get |
 |---|---|
 | `hook` | Punch sentences slam onto the screen, each recorded as its own take. Sentences that start with "No / Stop / Don't…" get a red strike. |
