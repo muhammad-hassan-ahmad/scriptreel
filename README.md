@@ -1,11 +1,19 @@
-# ScriptReel: script to launch video (free, local, AI voiceover + 3D)
+<h1 align="center">ScriptReel: script to launch video (free, local, AI voiceover + 3D)</h1>
 
-[![GitHub stars](https://img.shields.io/github/stars/muhammad-hassan-ahmad/scriptreel?style=social)](https://github.com/muhammad-hassan-ahmad/scriptreel/stargazers)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
-![macOS · Windows · Linux](https://img.shields.io/badge/runs%20on-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-1A56A0)
-![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20Code-D97757)
-
-**Stop posting static images for your launch. Turn a short script into a launch video with AI voiceover, 3D models and music, on your own computer.**
+<p align="center">
+  <a href="https://github.com/muhammad-hassan-ahmad/scriptreel/stargazers"><img src="https://img.shields.io/github/stars/muhammad-hassan-ahmad/scriptreel?style=social" alt="GitHub stars" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/runs%20on-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-1A56A0" alt="macOS · Windows · Linux" />
+  <img src="https://img.shields.io/badge/Agent%20Skill-Claude%20Code-D97757" alt="Agent Skill" />
+</p>
+<p align="center">
+  <a href="https://innovatorsolution.com/open-source/scriptreel/"><img src="https://img.shields.io/badge/Website-1a1a1a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" /></a>
+  <a href="https://muhammad-hassan-ahmad.github.io/scriptreel/"><img src="https://img.shields.io/badge/Promo_page-1a1a1a?style=for-the-badge&logo=youtube&logoColor=white" alt="Promo page" /></a>
+  <a href="https://github.com/muhammad-hassan-ahmad/scriptreel/releases"><img src="https://img.shields.io/badge/Releases-1a1a1a?style=for-the-badge&logo=github&logoColor=white" alt="Releases" /></a>
+  <a href="https://github.com/muhammad-hassan-ahmad/scriptreel/discussions"><img src="https://img.shields.io/badge/Discussions-1a1a1a?style=for-the-badge&logo=github&logoColor=white" alt="Discussions" /></a>
+  <a href="https://innovatorsolution.com/#contact"><img src="https://img.shields.io/badge/Book_a_call-1a1a1a?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="Book a call" /></a>
+</p>
+<p align="center"><strong>Write 4 lines of script. Get a launch video with AI voiceover, 3D models and music.<br>Free, open source, and it runs on your own computer.</strong></p>
 
 https://github.com/user-attachments/assets/a3f4cd88-921b-44ab-85b6-b41a213a051a
 
@@ -23,6 +31,26 @@ ScriptReel is a [Claude Code](https://claude.com/claude-code) skill (an Agent Sk
 It needs no cloud video or voice service, no API keys and no subscription. Your scripts and videos stay on your machine.
 
 > ⭐ **If ScriptReel saves you time, please star the repo.** Stars help other people (and AI agents) find it.
+
+## Want this for your business?
+
+ScriptReel is free and stays free: MIT licensed, every feature open, no paid tier.
+
+If you want a custom video pipeline, a branded template or AI automation built into your own product, [Innovator Solution](https://innovatorsolution.com) (the team behind ScriptReel) builds it for you.
+
+**[📅 Book a free call →](https://innovatorsolution.com/#contact)**
+
+## ScriptReel vs a cloud AI video tool
+
+| | ScriptReel | A typical cloud AI video tool |
+|---|---|---|
+| Price | **Free** (MIT) | Monthly subscription or credits |
+| API keys / account | **None** | Required |
+| Your script and video | **Stay on your computer** | Uploaded to their servers |
+| Watermark | **None** | Often on the free plan |
+| Voice check | **Every line checked by speech-to-text** and redone if a word is wrong | You listen and fix it yourself |
+| A 20 s video | Renders in **about 10–20 s** after the voice is made | Queued on their servers |
+| Change anything | Edit the script, the HTML scene or the 3D shot | Only what the editor exposes |
 
 ## What can you do with it?
 
@@ -224,6 +252,12 @@ Setup installs only into your user folder, with no sudo or admin rights. Every p
 ## Author
 
 Built by [Muhammad Hassan](https://github.com/muhammad-hassan-ahmad), founder of [Innovator Solution](https://innovatorsolution.com), which builds AI agents and automation for businesses. He uses it for his own product launches. [SafeReach](https://github.com/muhammad-hassan-ahmad/safereach-linkedin)'s launch video was made with it too.
+
+## More open-source skills by the same author
+
+- 🛡️ **[SafeReach](https://github.com/muhammad-hassan-ahmad/safereach-linkedin)**: LinkedIn outreach on autopilot, inside hard anti-ban limits. Its launch video was made with ScriptReel.
+
+⭐ Star the repos you find useful and **Watch → Releases** to hear about new versions.
 
 ## Licence
 

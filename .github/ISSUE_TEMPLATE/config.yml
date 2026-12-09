@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and show-and-tell
+    url: https://github.com/muhammad-hassan-ahmad/scriptreel/discussions
+    about: Ask a question or share what you made.
+  - name: Security vulnerability
+    url: https://github.com/muhammad-hassan-ahmad/scriptreel/blob/main/SECURITY.md
+    about: Please report security issues privately.
+  - name: Custom setup or AI automation for your business
+    url: https://innovatorsolution.com/#contact
+    about: Innovator Solution builds it for you.
