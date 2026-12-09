@@ -1,0 +1,16 @@
+name: Idea or feature request
+description: Suggest something new for ScriptReel
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: For example a new scene style, a 9:16 vertical format or a new device model.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it help?
+      description: The problem it solves for you.
