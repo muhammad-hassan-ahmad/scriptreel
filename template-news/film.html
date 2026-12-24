@@ -11,10 +11,10 @@
   #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 46%,rgba(0,0,0,.36) 68%,rgba(0,0,0,.55) 100%)}
   #dim{position:absolute;inset:0;background:#000;opacity:0}
   #flash{position:absolute;inset:0;background:#fff;opacity:0}
-  /* Shorts UI covers the right 17% of the lower half and the bottom 20%: nothing important goes there */
-  #kick{position:absolute;left:64px;top:150px;background:var(--hot);color:var(--dark);font-weight:800;font-size:38px;letter-spacing:.04em;padding:8px 18px}
-  #credit{position:absolute;left:64px;top:226px;font-size:33px;font-weight:700;text-shadow:0 1px 6px #000}
-  #cap{position:absolute;left:64px;right:190px;top:1130px;height:300px;display:flex;flex-wrap:wrap;align-content:center;gap:0 24px;font-weight:900;font-size:118px;line-height:1.06;text-transform:uppercase;letter-spacing:-.01em}
+  /* Shorts UI covers the top 15% (status bar, search), the right 17% of the lower half and the bottom 20%: no text goes there */
+  #kick{position:absolute;left:64px;top:1416px;background:var(--hot);color:var(--dark);font-weight:800;font-size:34px;line-height:1.2;letter-spacing:.04em;padding:6px 16px}
+  #credit{position:absolute;left:64px;right:190px;top:1480px;white-space:nowrap;font-size:30px;font-weight:700;text-shadow:0 1px 6px #000}
+  #cap{position:absolute;left:64px;right:190px;top:1110px;height:290px;display:flex;flex-wrap:wrap;align-content:center;gap:0 24px;font-weight:900;font-size:118px;line-height:1.06;text-transform:uppercase;letter-spacing:-.01em}
   #cap span{display:inline-block;-webkit-text-stroke:14px #000;paint-order:stroke fill;transform-origin:50% 70%}
   #stat{position:absolute;left:64px;right:64px;top:430px;display:none}
   #stat b{display:block;font-size:430px;line-height:.86;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -29,7 +29,7 @@
   #outro{position:absolute;inset:0;display:none} #outro .b{position:absolute;left:64px;top:400px;display:flex;align-items:center;gap:30px;font-size:104px;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:12px #000;paint-order:stroke fill;transform-origin:0 50%} #outro img{width:170px;height:170px}
   #outro .l{position:absolute;right:190px;top:850px;display:flex;align-items:center;gap:22px;background:var(--hot);color:var(--dark);font-size:78px;font-weight:900;padding:16px 30px;text-transform:uppercase} #outro svg{width:92px;height:92px;flex:none;transform-origin:30% 90%} /* sits beside the Shorts like button */
   /* 16:9 */
-  .wide #kick{top:64px} .wide #credit{top:136px}
+  .wide #kick{top:64px} .wide #credit{top:136px;right:64px}
   .wide #cap{left:200px;right:200px;top:800px;height:210px;font-size:104px;justify-content:center}
   .wide #stat{top:230px} .wide #stat b{font-size:360px} .wide #checks{top:230px} .wide #versus{top:240px} .wide #cover{top:220px;right:600px}
 </style></head>
@@ -98,7 +98,7 @@ window.render=async t=>{
   const z=(s.z[0]+(s.z[1]-s.z[0])*p)*(1+.07*(1-out(a/.28)));  // slow push plus a short punch on every cut
   $('#im').style.transform=`scale(${z})`; $('#im').style.transformOrigin=`${s.focus[0]*100}% ${s.focus[1]*100}%`;
   overlay(s,t); caption(t); outro(t);
-  $('#kick').textContent=TL.kicker||''; $('#kick').style.display=TL.kicker?'block':'none'; $('#credit').textContent=s.credit||'';
+  $('#kick').textContent=TL.kicker||''; $('#kick').style.display=TL.kicker?'block':'none'; const cr=$('#credit'); if(cr.textContent!==(s.credit||'')){cr.textContent=s.credit||'';cr.style.fontSize='';let f=parseFloat(getComputedStyle(cr).fontSize);while(cr.scrollWidth>cr.clientWidth+1&&f>18)cr.style.fontSize=(f-=1)+'px';}
   $('#flash').style.opacity=TL.flashes.reduce((m,f)=>t>=f?Math.max(m,.5*(1-clamp((t-f)/.13))):m,0);
 };
 </script></body></html>
