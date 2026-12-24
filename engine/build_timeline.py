@@ -183,6 +183,7 @@ if NEWS:
     first = ROWS[0][0]; punches = [t for i, (tok, t) in enumerate(TL['lines'][first]['tokens']) if i and re.search(r'[.?!]\*?$', TL['lines'][first]['tokens'][i - 1][0])]
     TL['flashes'] = punches + [TL['drop']]; TL['sfx'] += [[0.02, 'impact', 0.6]] + [[t, 'impact', 0.6] for t in punches]
     if V.get('cover'): TL['cover'] = V['cover']
+    if V.get('outro'): TL['outro'] = {**V['outro'], 't0': TL['finale']}; TL['sfx'].append([r(TL['finale'] + 0.45), 'blip', 1560])  # brand mark and a like prompt over the last line
     TL['sfx'].sort(key=lambda x: x[0])
 TL['sfx'] = TL.get('sfx', []) + [[t, kind, *rest] for ref, kind, *rest in SB.get('sfx', []) for t in resolve(ref, events)]
 TL['sfx'].sort(key=lambda x: x[0])

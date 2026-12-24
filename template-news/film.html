@@ -26,6 +26,8 @@
   #versus p{width:max-content;transform-origin:0 50%} #versus p+p{color:var(--hot)} #versus em{display:block;font-style:normal;font-size:150px;margin:4px 0}
   #cover{position:absolute;left:64px;right:64px;top:850px;display:none;font-weight:900;font-size:215px;line-height:.92;letter-spacing:-.025em;text-transform:uppercase;-webkit-text-stroke:18px #000;paint-order:stroke fill}
   #cover em,.hotc{font-style:normal;color:var(--hot)}
+  #outro{position:absolute;inset:0;display:none} #outro .b{position:absolute;left:64px;top:400px;display:flex;align-items:center;gap:30px;font-size:104px;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:12px #000;paint-order:stroke fill;transform-origin:0 50%} #outro img{width:170px;height:170px}
+  #outro .l{position:absolute;right:190px;top:850px;display:flex;align-items:center;gap:22px;background:var(--hot);color:var(--dark);font-size:78px;font-weight:900;padding:16px 30px;text-transform:uppercase} #outro svg{width:92px;height:92px;flex:none;transform-origin:30% 90%} /* sits beside the Shorts like button */
   /* 16:9 */
   .wide #kick{top:64px} .wide #credit{top:136px}
   .wide #cap{left:200px;right:200px;top:800px;height:210px;font-size:104px;justify-content:center}
@@ -33,7 +35,7 @@
 </style></head>
 <body><div id="stage"><div id="shot"><img id="im"></div><canvas id="gl"></canvas><div id="dim"></div><div id="shade"></div>
 <div id="stat"><b></b><i></i></div><div id="checks"></div><div id="versus"></div><div id="cover"></div>
-<div id="cap"></div><div id="kick"></div><div id="credit"></div><div id="flash"></div></div>
+<div id="outro"></div><div id="cap"></div><div id="kick"></div><div id="credit"></div><div id="flash"></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script src="timeline.js"></script>
 <script>
@@ -82,14 +84,20 @@ function overlay(s,t){ const st=$('#stat'),ch=$('#checks'),vs=$('#versus'); let 
     const a=t-s.versus_at; vs.children[0].style.transform=`translateX(${(1-out((t-s.t0)/.3))*-80}px)`; vs.children[1].style.opacity=clamp(a/.08); vs.children[1].style.transform=`translateY(${(1-out(a/.28))*50}px)`; dim=.4; }
   $('#dim').style.opacity=dim; }
 
+const THUMB='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21h9.2c1 0 1.8-.6 2.1-1.5l2.5-7c.5-1.4-.5-2.9-2-2.9H14l.9-4.3c.3-1.3-.6-2.6-2-2.8L12.3 2.4 8 9.4z"/></svg>', ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M2 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg>';
+function outro(t){const o=TL.outro,el=$('#outro'),a=o?t-o.t0:-1;el.style.display=a>=0?'block':'none';if(a<0)return;
+  if(!el.firstChild)el.innerHTML=`<div class="b">${o.logo?`<img src="${esc(o.logo)}">`:''}<span>${esc(o.name||'')}</span></div>`+(o.like?`<div class="l">${THUMB}<span>${esc(o.like)}</span>${ARROW}</div>`:'');
+  const [b,l]=el.children;b.style.opacity=clamp(a/.1);b.style.transform=`scale(${.8+.2*pop(a/.25)})`;
+  if(l){const k=a-.45;l.style.opacity=clamp(k/.08);l.style.transform=`scale(${.7+.3*pop(k/.25)})`;const w=Math.max(0,Math.sin(k*7))*(k>0?1:0);l.firstChild.style.transform=`rotate(${-16*w}deg) scale(${1+.12*w})`;l.lastChild.style.transform=`translateX(${10*w}px)`;}}
+
 window.render=async t=>{
   const cover=t<0; $('#cover').style.display=cover?'block':'none'; $('#cap').style.visibility=$('#kick').style.visibility=$('#credit').style.visibility=cover?'hidden':'visible';
-  if(cover){ const c=TL.cover; if(!scene(c,c.a||0,c.p??1,0))await show(c.file); $('#im').style.transform='none'; overlay({},0); $('#dim').style.opacity=.12; $('#flash').style.opacity=0; caption(-1); $('#cover').innerHTML=esc(c.title).replace(/\*(.+?)\*/g,'<em>$1</em>'); return; }
+  if(cover){ outro(-1); const c=TL.cover; if(!scene(c,c.a||0,c.p??1,0))await show(c.file); $('#im').style.transform='none'; overlay({},0); $('#dim').style.opacity=.12; $('#flash').style.opacity=0; caption(-1); $('#cover').innerHTML=esc(c.title).replace(/\*(.+?)\*/g,'<em>$1</em>'); return; }
   const s=SHOTS.findLast(s=>t>=s.t0-1e-6)||SHOTS[0], a=t-s.t0, p=clamp(a/(s.t1-s.t0));
   if(!scene(s,a,p,t))await show(s.frames?`${s.dir}/${String(Math.min(s.frames,1+Math.floor(a*s.fps+1e-6))).padStart(5,'0')}.jpg`:s.file);
   const z=(s.z[0]+(s.z[1]-s.z[0])*p)*(1+.07*(1-out(a/.28)));  // slow push plus a short punch on every cut
   $('#im').style.transform=`scale(${z})`; $('#im').style.transformOrigin=`${s.focus[0]*100}% ${s.focus[1]*100}%`;
-  overlay(s,t); caption(t);
+  overlay(s,t); caption(t); outro(t);
   $('#kick').textContent=TL.kicker||''; $('#kick').style.display=TL.kicker?'block':'none'; $('#credit').textContent=s.credit||'';
   $('#flash').style.opacity=TL.flashes.reduce((m,f)=>t>=f?Math.max(m,.5*(1-clamp((t-f)/.13))):m,0);
 };

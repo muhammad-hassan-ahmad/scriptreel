@@ -149,6 +149,8 @@ More `# say:` examples. The names below are made up; each spelling is just a hin
 | `versus` | Two words with a "not equal" sign between them |
 | `scene` | Use instead of `src` when no footage exists: the name of a drawing in the project's own `scenes.js` (`export default async (canvas, W, H) => ({ name(a, p, t, shot) { ... } })`, three.js is bundled). Any `..._at` key takes a word reference. Put `scene_note` in `visuals.json` for the on-screen label, and list images used by scenes in `scene_media` so they are credited |
 
+Add `"outro": {"name": "Your channel", "logo": "media/logo.png", "like": "Like"}` to `visuals.json` to show your name and a like prompt over the last line.
+
 `out/` then holds the MP4 (loudness set to -14 LUFS), `cover.jpg`, `captions.srt`, and `post.md` with the title, description, tags, sources and footage credits. **`reel package` fails if any clip or photo has no author and licence in `credits`.** Use footage you own or that is openly licensed (public domain, CC BY), and set `"file": true` on anything that does not show the event itself, so the screen says FILE FOOTAGE.
 
 Numbers can be written normally (`14`, `22.5`, `$1.5B`, `42%`): the voice says them in words and the check understands both forms.
