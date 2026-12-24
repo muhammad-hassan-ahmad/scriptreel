@@ -80,12 +80,13 @@ my-film/
 All commands:
 
 ```
-reel new <dir> [--auto]     new film (auto: script only; default: the hand-made promo template to customise)
+reel new <dir> [--auto|--news]  new film (auto: script only; news: vertical Short from footage; default: the promo template)
 reel voice <dir>            local AI voice -> vo/*.wav + words.json
 reel timeline <dir>         word timings -> timeline.js
 reel stills <dir>           a few frames + contact sheet, to check the look fast
 reel audio <dir>            music + sfx + voice mix -> mix.wav
 reel render <dir> [--theme light|dark] [--gif] [--bitrate 6000000]
+reel package <dir>          news mode: cover, captions.srt and post.md
 reel all <dir>              everything above, in order
 reel doctor                 check the toolchain
 ```
@@ -123,6 +124,37 @@ More `# say:` examples. The names below are made up; each spelling is just a hin
 | `slow` | The reveal: a music drop, a flash, the 3D device and a big title. The last line becomes the wordmark and CTA end card. |
 | `line` | Kinetic captions, with each word appearing as it is spoken, next to a rotating 3D device. |
 | `list` | Like `line`, at natural speed. Good for feature lists and acronyms. |
+
+## News mode: vertical Shorts from real footage
+
+`reel new my-short --news` makes a 9:16 video (1080x1920) from your clips and photos, for YouTube Shorts, Reels and TikTok. Add `# format: 16:9` to `script.txt` for a widescreen version of the same film.
+
+1. Write `script.txt`, one line per beat, as in the other modes.
+2. Put footage in `my-short/media/` and list the shots in `visuals.json`. A line can have several shots, and each cut lands on a spoken word:
+
+```json
+"L2": [ { "src": "media/launch.mp4", "in": 8.5, "focus": [0.5, 0.4], "zoom": [1.0, 1.1] },
+        { "at": "L2:14", "src": "media/earth.jpg", "stat": { "value": 14, "label": "orbits of Earth" } } ]
+```
+
+3. Run `reel all my-short`.
+
+| In a shot | What it does |
+|---|---|
+| `in`, `speed` | Where the clip starts (seconds), and how fast it plays |
+| `focus`, `zoom` | The point to keep in frame (0-1), and a slow push from one zoom to another |
+| `at` | The word this shot cuts in on, such as `"L2:tower"` |
+| `stat` | A big number that counts up: `value`, `prefix`, `suffix`, `label` (or `text`) |
+| `checks` | A checklist; each item appears on its own word |
+| `versus` | Two words with a "not equal" sign between them |
+
+`out/` then holds the MP4 (loudness set to -14 LUFS), `cover.jpg`, `captions.srt`, and `post.md` with the title, description, tags, sources and footage credits. **`reel package` fails if any clip or photo has no author and licence in `credits`.** Use footage you own or that is openly licensed (public domain, CC BY), and set `"file": true` on anything that does not show the event itself, so the screen says FILE FOOTAGE.
+
+Numbers can be written normally (`14`, `22.5`, `$1.5B`, `42%`): the voice says them in words and the check understands both forms.
+
+News mode needs ffmpeg on every platform. Windows and Linux already have it from setup; on a Mac, install it with `brew install ffmpeg`.
+
+**Built with Claude Opus 5.6.** ScriptReel does not call any Claude model when it runs, so changing the model in your agent does not change the renderer. News mode, the vertical layout and spoken numbers were written with Opus 5.6; the launch-film modes were written with Opus 5.5.
 
 ## Quality checks
 
@@ -168,7 +200,7 @@ The promo above is that template.
 | Extra | Xcode command line tools | – | – |
 | Voice runs on | Apple GPU (fast) | CPU (works; slower) · NVIDIA GPU if you install a CUDA build of PyTorch | NVIDIA GPU automatically, else CPU |
 
-ffmpeg needs no separate install: it comes inside the `imageio-ffmpeg` Python package. Allow about 10 GB of disk for the voice models, which download on first use. On a CPU, a line of voice takes roughly 10–40 s; the render itself is fast everywhere.
+ffmpeg needs no separate install (except for news mode on a Mac): it comes inside the `imageio-ffmpeg` Python package. Allow about 10 GB of disk for the voice models, which download on first use. On a CPU, a line of voice takes roughly 10–40 s; the render itself is fast everywhere.
 
 ## FAQ
 
@@ -191,7 +223,7 @@ Add `# say: Aurelo = Or-el-oh` to `script.txt`. The voice uses that spelling, an
 Drag the `.mp4` into the README editor on github.com. GitHub uploads it and shows a player, as at the top of this page. For a preview that autoplays, use `reel render --gif` and commit the GIF.
 
 **Vertical 9:16 reels?**
-Not yet. The output is 16:9 at 1080p. Vertical is on the roadmap.
+Yes, in news mode: `reel new my-short --news`. The 3D launch-film modes are 16:9.
 
 **Which agents does it work with?**
 Any agent that loads `SKILL.md` skills and can run shell commands. It was built with Claude Code.
@@ -206,7 +238,10 @@ engine/build_timeline.py    script + word timings -> timeline (auto and hand-mad
 engine/synth.mjs            music, sound design and the voice mix
 engine/media.py             encode + check frames (AVFoundation or ffmpeg)
 voice/vo.py, presets.json   local voice, speech-to-text check and pacing
+engine/news.py              news mode: footage prep and the post package
+voice/numbers_spoken.py     numbers as they are spoken
 template/, template-auto/   the hand-made promo and the script-only film
+template-news/              vertical Shorts from footage
 setup.sh, setup.ps1         one-time setup (user scope, pinned packages)
 docs/                       promo video, GIF, promo page, social preview
 ```

@@ -7,7 +7,7 @@ def key(f):
     m = re.findall(r'(\d+\.\d+)', os.path.basename(f)); return float(m[-1]) if m else os.path.basename(f)
 fs = sorted([f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.png'))], key=key)
 if not fs: sys.exit('no frames in ' + src)
-cols = 4; w, h = 480, 270; rows = (len(fs) + cols - 1) // cols
+iw, ih = Image.open(fs[0]).size; cols, w = (4, 480) if iw >= ih else (6, 300); h = round(w * ih / iw); rows = (len(fs) + cols - 1) // cols
 sheet = Image.new('RGB', (cols * w, rows * h), 'black'); d = ImageDraw.Draw(sheet)
 for i, f in enumerate(fs):
     x, y = (i % cols) * w, (i // cols) * h; sheet.paste(Image.open(f).convert('RGB').resize((w, h)), (x, y))

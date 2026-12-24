@@ -5,10 +5,10 @@ macOS with the Swift tools built by setup.sh -> AVFoundation (encode / probe).
 Everything else (Windows, Linux, or REEL_MEDIA=ffmpeg) -> the ffmpeg binary shipped in the imageio-ffmpeg wheel.
 
 usage:
-  media.py encode <framesDir> <audio.wav> <out.mp4> [fps=30] [bitrate=14000000]
+  media.py encode <framesDir> <audio.wav> <out.mp4> [fps=30] [bitrate=14000000] [loudness, e.g. -14]
   media.py probe  <in.mp4> <outDir> [comma,separated,times]
 """
-import os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 
 DEFAULT_HOME = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'scriptreel') if os.name == 'nt' else os.path.expanduser('~/.local/share/scriptreel')
 BIN = os.path.join(os.environ.get('REEL_HOME', DEFAULT_HOME), 'bin')
@@ -23,6 +23,7 @@ def ffmpeg():
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception:
+        if shutil.which('ffmpeg'): return shutil.which('ffmpeg')
         sys.exit('ffmpeg not available: run setup (installs imageio-ffmpeg into the ScriptReel environment)')
 
 def run(cmd):
@@ -31,15 +32,21 @@ def run(cmd):
         sys.exit(f'{os.path.basename(cmd[0])} failed:\n{r.stderr[-1500:]}')
     return r
 
-def encode(frames, audio, out, fps='30', bitrate='14000000'):
+def loudness(audio, target):
+    # two-pass loudnorm: measure, then one linear gain, so the voice/music balance is untouched
+    base = f'loudnorm=I={target}:TP=-1.5:LRA=11'
+    m = json.loads(re.findall(r'\{[^{}]*\}', run([ffmpeg(), '-hide_banner', '-nostats', '-i', audio, '-af', base + ':print_format=json', '-f', 'null', '-']).stderr)[-1])
+    return f"{base}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+
+def encode(frames, audio, out, fps='30', bitrate='14000000', loud=''):
     tool = swift('encode')
-    if tool:
+    if tool and not loud:  # the Swift encoder is fixed at 1920x1080 and does not normalise loudness
         print(run([tool, frames, audio, out, fps, bitrate]).stdout.strip()); return
-    br = int(bitrate)
+    br = int(bitrate); af = ['-af', loudness(audio, loud)] if loud else []
     run([ffmpeg(), '-y', '-loglevel', 'error', '-framerate', fps, '-i', os.path.join(frames, 'f_%05d.jpg'), '-i', audio,
          '-c:v', 'libx264', '-preset', 'medium', '-b:v', str(br), '-maxrate', str(int(br * 1.5)), '-bufsize', str(br * 2),
          '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', *af,
          '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out])
     n = len([f for f in os.listdir(frames) if f.startswith('f_')])
     print(f'wrote {out}: {n} frames @ {fps} fps (ffmpeg)')

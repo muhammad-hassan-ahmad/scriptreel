@@ -1,0 +1,8 @@
+# format: 9:16
+# One line per beat: KEY | style | text. Styles: hook, line, list, slow. *stars* turn yellow on screen.
+# say: Starship = Star ship        (pronunciation for unusual names)
+L0 | hook | This is the hook. Say the surprising thing first!
+L1 | line | Then explain what *happened*, in one plain sentence.
+L2 | list | Give the number people will repeat. *Forty two* percent.
+L3 | line | But here's the catch. Add your *own* point here.
+L4 | slow | So, what would you do?
