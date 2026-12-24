@@ -41,6 +41,13 @@
         "split": true,
         "pause": 0.26,
         "pause_after_question": 0.32
+      },
+      "fast": {
+        "exaggeration": 0.8,
+        "cfg_weight": 0.4,
+        "temperature": 0.75,
+        "pace": 1.1,
+        "split": false
       }
     },
     "spell": {

@@ -1,7 +1,7 @@
 // Renders a film page frame-by-frame with headless Chrome over CDP. No npm dependencies (Node >= 22 built-in WebSocket).
 // usage: node render.mjs <projectDir> <outDir> [fps=30] [workers=4] [from] [to] [comma,separated,times]
 // env: FILM=film.html (page inside projectDir), THEME=light|dark (passed as ?theme=), CHROME=/path/to/chrome
-// The page must define window.render(t) (pure function of time) and window.DURATION; set window.W3D_READY=false until async setup is done.
+// The page must define window.render(t) (pure function of time; may return a promise) and window.DURATION; set window.W3D_READY=false until async setup is done.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,6 +12,8 @@ const [projArg, outDir, fpsArg = '30', workersArg = '4', fromArg, toArg, onlyArg
 if (!projArg || !outDir) { console.error('usage: node render.mjs <projectDir> <outDir> [fps] [workers] [from] [to] [times]'); process.exit(2); }
 const ROOT = path.resolve(projArg), FPS = +fpsArg, WORKERS = +workersArg;
 mkdirSync(outDir, { recursive: true });
+const sizeM = existsSync(path.join(ROOT, 'timeline.js')) && readFileSync(path.join(ROOT, 'timeline.js'), 'utf8').match(/"size":\s*\[\s*(\d+),\s*(\d+)\s*\]/);
+const [VW, VH] = sizeM ? [+sizeM[1], +sizeM[2]] : [1920, 1080];
 
 const PF = process.env.ProgramFiles || 'C:\\Program Files', PF86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', LAD = process.env.LOCALAPPDATA || '';
 const CHROME = process.env.CHROME || [
@@ -28,7 +30,7 @@ const chrome = spawn(CHROME, [
   '--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run', '--no-default-browser-check',
   '--disable-gpu-vsync', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader',
   ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []),
-  '--window-size=1920,1080', 'about:blank'], { stdio: 'ignore' });
+  `--window-size=${VW},${VH}`, 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => { try { chrome.kill(); } catch {} });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -57,7 +59,7 @@ class Page {
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
     const p = new Page(ws);
     await p.send('Page.enable'); await p.send('Runtime.enable');
-    await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+    await p.send('Emulation.setDeviceMetricsOverride', { width: VW, height: VH, deviceScaleFactor: 1, mobile: false });
     await p.send('Page.navigate', { url });
     for (let i = 0; i < 150; i++) {
       const r = await p.send('Runtime.evaluate', { expression: 'document.readyState==="complete" && typeof window.render==="function" && window.W3D_READY!==false && document.fonts.status==="loaded"', returnByValue: true });
@@ -67,7 +69,7 @@ class Page {
   }
   send(method, params = {}) { const id = ++this.id; this.ws.send(JSON.stringify({ id, method, params })); return new Promise((res, rej) => this.pending.set(id, { res, rej })); }
   async frame(t, file) {
-    const r = await this.send('Runtime.evaluate', { expression: `render(${t})`, returnByValue: true });
+    const r = await this.send('Runtime.evaluate', { expression: `render(${t})`, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(`render(${t}) threw: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
     for (let a = 0; a < 3; a++) {
       try {

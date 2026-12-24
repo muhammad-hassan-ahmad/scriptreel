@@ -109,12 +109,13 @@ const rvL = reverb(verb[0], [[1557, .84], [1617, .84], [1491, .84], [1422, .84]]
 const rvR = reverb(verb[1], [[1580, .84], [1640, .84], [1514, .84], [1445, .84]], [248, 579]);
 const sc = new Float32Array(N).fill(1);
 for (const t of kickTimes) { const s0 = Math.round(t * SR); for (let k = 0; k < SR * 0.3 && s0 + k < N; k++) sc[s0 + k] = Math.min(sc[s0 + k], 1 - 0.35 * Math.exp(-k / SR * 12)); }
+const MUS = 0.85 * (TL.music ?? 1); // TL.music: music level, 1 = promo film
 let env = 0; const atk = 1 - Math.exp(-1 / (SR * 0.015)), rel = 1 - Math.exp(-1 / (SR * 0.4));
 const outL = new Float32Array(N), outR = new Float32Array(N); let pk = 1e-9;
 for (let n = 0; n < N; n++) {
   const a = Math.abs(voice[0][n]); env += (a - env) * (a > env ? atk : rel); const duck = 1 - 0.5 * Math.min(1, env * 6);
   const fo = Math.min(1, Math.max(0, (DUR - 0.15 - n / SR) / 1.6));
-  const mL = (music[0][n] * sc[n] * 0.85 + sfx[0][n] * 0.8 + rvL[n] * 0.9) * duck, mR = (music[1][n] * sc[n] * 0.85 + sfx[1][n] * 0.8 + rvR[n] * 0.9) * duck;
+  const mL = (music[0][n] * sc[n] * MUS + sfx[0][n] * 0.8 + rvL[n] * 0.9) * duck, mR = (music[1][n] * sc[n] * MUS + sfx[1][n] * 0.8 + rvR[n] * 0.9) * duck;
   outL[n] = Math.tanh((mL + voice[0][n]) * 1.05) * fo; outR[n] = Math.tanh((mR + voice[1][n]) * 1.05) * fo; pk = Math.max(pk, Math.abs(outL[n]), Math.abs(outR[n]));
 }
 const g = 0.89 / pk, wav = Buffer.alloc(44 + N * 4);

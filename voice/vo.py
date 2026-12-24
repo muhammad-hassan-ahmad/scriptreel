@@ -18,7 +18,8 @@ import argparse, json, os, platform, random, re, shutil, subprocess, sys
 import numpy as np, scipy.io.wavfile as wavio
 from scipy.signal import resample_poly
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from numbers_spoken import spoken
 DEFAULT_HOME = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'scriptreel') if os.name == 'nt' else os.path.expanduser('~/.local/share/scriptreel')
 VO_HOME = os.environ.get('REEL_HOME', DEFAULT_HOME)
 STRETCH = os.path.join(VO_HOME, 'bin', 'stretch')
@@ -53,7 +54,7 @@ def read_script(path):
 
 def tts_text(t):  # spell acronyms / brand names the way they should be spoken; on-screen text stays normal
     for a, b in {**P.get('spell', {}), **SAY}.items(): t = re.sub(rf'\b{re.escape(a)}\b', b, t)
-    return t
+    return spoken(t)
 def same(expected, heard):
     # exact word-by-word match, except brand words (WILD) which may be heard as 1-3 arbitrary tokens
     e, h = norm(expected), norm(heard)
@@ -67,6 +68,7 @@ def same(expected, heard):
 def norm(s):
     s = s.lower().replace('-', ' ').replace('wifi', 'wi fi')
     for a, b in P.get('spell', {}).items(): s = s.replace(b.lower(), a.lower())
+    s = spoken(s)
     return re.sub(r'[^a-z0-9 ]', '', s).split()
 
 if BACKEND == 'mlx':
@@ -152,7 +154,7 @@ for row in read_script(A.script):
     else:
         a, seed, ok = take(text, s, tmp)
     a = a / (np.abs(a).max() + 1e-9) * 0.9; wavio.write(final, SR, a.astype(np.float32)); pace = 1.0
-    if s['pace'] < 1.0 and stretch(final, tmp, s['pace']):  # pitch-preserving slow-down, kept only if it still transcribes exactly
+    if s['pace'] != 1.0 and stretch(final, tmp, s['pace']):  # pitch-preserving pace change (slower or 'fast'), kept only if it still transcribes exactly
         _, x = wavio.read(tmp); x = x.astype(np.float32); idx = np.where(np.abs(x) > 0.01)[0]; x = x[max(0, idx[0] - 720): idx[-1] + 1200]
         wavio.write(tmp, SR, x); heard, _ = transcribe(tmp)
         if same(text, heard): shutil.move(tmp, final); pace = s['pace']

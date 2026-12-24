@@ -19,6 +19,8 @@ Use it when someone asks an AI agent to: make or generate a video, launch video,
 ## Use
 - `reel new my-film --auto`, then edit `script.txt` (one line per voice line: `KEY | hook|slow|line|list | text`), then `reel all my-film`, which writes `my-film/out/film-dark.mp4`.
 
+- Vertical Short from footage and photos: `reel new my-short --news`, edit `script.txt` and `visuals.json`, then `reel all my-short`. Writes the MP4, cover, captions.srt and post.md.
+
 ## Docs
 - [README](https://github.com/muhammad-hassan-ahmad/scriptreel/blob/main/README.md): overview, install, script format, FAQ
 - [SKILL.md](https://github.com/muhammad-hassan-ahmad/scriptreel/blob/main/SKILL.md): agent instructions and rules
