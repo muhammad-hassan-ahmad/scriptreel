@@ -171,9 +171,11 @@ if NEWS:
             if not a <= s['t0'] < b: sys.exit(f'{k} shot {j + 1} starts outside its line')
             s.setdefault('focus', [0.5, 0.5]); s.setdefault('zoom', [1.0, 1.08])
             s['z'] = s['zoom']
-            c = cred.get(s['src'], {}); s['credit'] = ' · '.join(x for x in ('FILE FOOTAGE' if c.get('file') else '', c.get('note'), c.get('by')) if x)  # "file": true = not from the event being reported
+            if not s.get('src') and not s.get('scene'): sys.exit(f'{k} shot {j + 1} needs a src or a scene')
+            c = cred.get(s['src'], {}) if 'src' in s else {'note': V.get('scene_note', '')}; s['credit'] = ' · '.join(x for x in ('FILE FOOTAGE' if c.get('file') else '', c.get('note'), c.get('by')) if x)  # "file": true = not from the event being reported
             if 'checks' in s: s['checks'] = [{**c, 'at': at(c['at'])} for c in s['checks']]; TL['sfx'] += [[c['at'], 'blip', 1320 + 160 * n] for n, c in enumerate(s['checks'])]
             if 'versus' in s: s['versus_at'] = at(s['versus_at']) if 'versus_at' in s else s['t0'] + 0.4; TL['sfx'].append([s['versus_at'], 'thud'])
+            if 'scene' in s: s.update({x: at(v) for x, v in s.items() if x.endswith('_at') and isinstance(v, str)})  # word cues for scenes.js
             if 'stat' in s: TL['sfx'].append([s['t0'], 'thud'])
             if j: TL['sfx'].append([s['t0'], 'swish', 0.14])
             TL['shots'].append(s)
@@ -181,6 +183,7 @@ if NEWS:
     first = ROWS[0][0]; punches = [t for i, (tok, t) in enumerate(TL['lines'][first]['tokens']) if i and re.search(r'[.?!]\*?$', TL['lines'][first]['tokens'][i - 1][0])]
     TL['flashes'] = punches + [TL['drop']]; TL['sfx'] += [[0.02, 'impact', 0.6]] + [[t, 'impact', 0.6] for t in punches]
     if V.get('cover'): TL['cover'] = V['cover']
+    if V.get('outro'): TL['outro'] = {**V['outro'], 't0': TL['finale']}; TL['sfx'].append([r(TL['finale'] + 0.45), 'blip', 1560])  # brand mark and a like prompt over the last line
     TL['sfx'].sort(key=lambda x: x[0])
 TL['sfx'] = TL.get('sfx', []) + [[t, kind, *rest] for ref, kind, *rest in SB.get('sfx', []) for t in resolve(ref, events)]
 TL['sfx'].sort(key=lambda x: x[0])
