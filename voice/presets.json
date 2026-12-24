@@ -57,7 +57,8 @@
       "API": "A P I",
       "GPU": "G P U",
       "IMEI": "I M E I",
-      "SKU": "S K U"
+      "SKU": "S K U",
+      "AI": "ay-eye"
     },
     "stt_model_portable": "small.en"
   }

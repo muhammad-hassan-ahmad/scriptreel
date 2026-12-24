@@ -34,6 +34,7 @@ A = ap.parse_args()
 P = json.load(open(os.path.join(HERE, 'presets.json')))[A.preset]
 os.makedirs(A.out, exist_ok=True)
 
+ACRONYMS = ['ai']  # plus every acronym in a '# say:' header
 SAY, WILD = {}, set()   # pronunciation overrides from the script header; brand words are checked loosely
 def read_script(path):
     if path.endswith('.json'): return json.load(open(path))
@@ -44,7 +45,10 @@ def read_script(path):
             val = re.split(r'\s+#|\s+\(', h.group(2))[0].strip()
             if h.group(1).lower() == 'say':
                 for pair in val.split(','):
-                    if '=' in pair: a_, b_ = [x.strip() for x in pair.split('=', 1)]; SAY[a_] = b_; WILD.update(re.sub(r'[^a-z0-9 ]', '', a_.lower()).split())
+                    if '=' not in pair: continue
+                    a_, b_ = [x.strip() for x in pair.split('=', 1)]; SAY[a_] = b_
+                    if re.fullmatch(r'[A-Z]{2,5}', a_): ACRONYMS.append(a_.lower())  # acronyms stay strict: "the eye" is not AI
+                    else: WILD.update(re.sub(r'[^a-z0-9 ]', '', a_.lower()).split())
             else: WILD.update(re.sub(r'[^a-z0-9 ]', '', val.lower()).split())
             continue
         ln = ln.split('#', 1)[0].strip() if not ln.strip().startswith('#') else ''
@@ -67,6 +71,7 @@ def same(expected, heard):
     return go(0, 0)
 def norm(s):
     s = s.lower().replace('-', ' ').replace('wifi', 'wi fi')
+    for a in ACRONYMS: s = re.sub(r'\b' + r'[. ]*'.join(a) + r'\b\.?', a, s)  # "a.i." and "a i" are both AI
     for a, b in P.get('spell', {}).items(): s = s.replace(b.lower(), a.lower())
     s = spoken(s)
     return re.sub(r'[^a-z0-9 ]', '', s).split()
