@@ -7,6 +7,7 @@
   body{background:#000;overflow:hidden;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
   #stage{position:relative;overflow:hidden;background:#000}
   #shot,#shot img{position:absolute;inset:0;width:100%;height:100%} #shot img{object-fit:cover;will-change:transform}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:none}
   #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 46%,rgba(0,0,0,.36) 68%,rgba(0,0,0,.55) 100%)}
   #dim{position:absolute;inset:0;background:#000;opacity:0}
   #flash{position:absolute;inset:0;background:#fff;opacity:0}
@@ -30,9 +31,10 @@
   .wide #cap{left:200px;right:200px;top:800px;height:210px;font-size:104px;justify-content:center}
   .wide #stat{top:230px} .wide #stat b{font-size:360px} .wide #checks{top:230px} .wide #versus{top:240px} .wide #cover{top:220px;right:600px}
 </style></head>
-<body><div id="stage"><div id="shot"><img id="im"></div><div id="dim"></div><div id="shade"></div>
+<body><div id="stage"><div id="shot"><img id="im"></div><canvas id="gl"></canvas><div id="dim"></div><div id="shade"></div>
 <div id="stat"><b></b><i></i></div><div id="checks"></div><div id="versus"></div><div id="cover"></div>
 <div id="cap"></div><div id="kick"></div><div id="credit"></div><div id="flash"></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script src="timeline.js"></script>
 <script>
 const $=s=>document.querySelector(s), [W,H]=TL.size, WIDE=W>H, SHOTS=TL.shots;
@@ -41,6 +43,9 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), out=x=>1-(1-clamp(x))**4;
 const pop=x=>{x=clamp(x);return x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2}; // small overshoot, settles at 1
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 window.DURATION=TL.duration;
+/* shots with "scene" are drawn by the project's own scenes.js: export default async (canvas,W,H)=>({name(a,p,t,shot){...}}); a=seconds into the shot, p=0..1 */
+let SCENES=null; if([...SHOTS,TL.cover||{}].some(s=>s.scene)){window.W3D_READY=false;import('./scenes.js').then(m=>m.default($('#gl'),W,H)).then(s=>{SCENES=s;window.W3D_READY=true;});}
+function scene(s,a,p,t){const on=!!s.scene;$('#gl').style.display=on?'block':'none';if(on){if(!SCENES[s.scene])throw new Error('scenes.js has no scene '+s.scene);SCENES[s.scene](a,p,t,s);}return on;}
 
 /* captions: break the spoken tokens into short groups at punctuation or when a group gets long */
 const GROUPS=[]; const maxWords=WIDE?6:4, maxChars=WIDE?34:22;
@@ -79,9 +84,9 @@ function overlay(s,t){ const st=$('#stat'),ch=$('#checks'),vs=$('#versus'); let 
 
 window.render=async t=>{
   const cover=t<0; $('#cover').style.display=cover?'block':'none'; $('#cap').style.visibility=$('#kick').style.visibility=$('#credit').style.visibility=cover?'hidden':'visible';
-  if(cover){ const c=TL.cover; await show(c.file); $('#im').style.transform='none'; overlay({},0); $('#dim').style.opacity=.12; $('#flash').style.opacity=0; caption(-1); $('#cover').innerHTML=esc(c.title).replace(/\*(.+?)\*/g,'<em>$1</em>'); return; }
+  if(cover){ const c=TL.cover; if(!scene(c,c.a||0,c.p??1,0))await show(c.file); $('#im').style.transform='none'; overlay({},0); $('#dim').style.opacity=.12; $('#flash').style.opacity=0; caption(-1); $('#cover').innerHTML=esc(c.title).replace(/\*(.+?)\*/g,'<em>$1</em>'); return; }
   const s=SHOTS.findLast(s=>t>=s.t0-1e-6)||SHOTS[0], a=t-s.t0, p=clamp(a/(s.t1-s.t0));
-  await show(s.frames?`${s.dir}/${String(Math.min(s.frames,1+Math.floor(a*s.fps+1e-6))).padStart(5,'0')}.jpg`:s.file);
+  if(!scene(s,a,p,t))await show(s.frames?`${s.dir}/${String(Math.min(s.frames,1+Math.floor(a*s.fps+1e-6))).padStart(5,'0')}.jpg`:s.file);
   const z=(s.z[0]+(s.z[1]-s.z[0])*p)*(1+.07*(1-out(a/.28)));  // slow push plus a short punch on every cut
   $('#im').style.transform=`scale(${z})`; $('#im').style.transformOrigin=`${s.focus[0]*100}% ${s.focus[1]*100}%`;
   overlay(s,t); caption(t);

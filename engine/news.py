@@ -23,6 +23,7 @@ def prep(proj, fps='30'):
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     even = lambda v: int(round(v / 2)) * 2
     for i, s in enumerate(TL['shots'] + [TL['cover']] if TL.get('cover') else TL['shots']):
+        if 'scene' in s: continue  # drawn live by the project's scenes.js
         src = f'{proj}/{s["src"]}'
         if not os.path.exists(src): sys.exit(f'missing footage: {src}')
         focus = s.get('focus', [0.5, 0.5]); k = max(1.0, max(s.get('zoom', [1.0]))) # tight zooms keep source detail
@@ -54,7 +55,7 @@ def package(proj):
                 end = starts[key] + L['dur'] if last else L['tokens'][i + 1][1]
                 cues.append((cur[0][1], end, ' '.join(w for w, _ in cur))); cur = []
     open(f'{proj}/out/captions.srt', 'w').write('\n'.join(f'{i}\n{stamp(a)} --> {stamp(b)}\n{x}\n' for i, (a, b, x) in enumerate(cues, 1)))
-    used = list(dict.fromkeys([s['src'] for s in TL['shots']] + ([TL['cover']['src']] if TL.get('cover') else [])))
+    used = list(dict.fromkeys([s['src'] for s in TL['shots'] + ([TL['cover']] if TL.get('cover') else []) if 'src' in s] + V.get('scene_media', [])))
     cr = V.get('credits', {}); missing = [u for u in used if u not in cr]
     lines = [f'- {cr[u]["by"]} ({cr[u]["license"]}){", " + cr[u]["note"] if cr[u].get("note") else ""}: {cr[u].get("url", "")}' for u in used if u in cr]
     body = [P.get('description', ''), '', 'Sources:', *[f'- {u}' for u in P.get('sources', [])], '', 'Footage and photos (cropped and edited):', *lines]
