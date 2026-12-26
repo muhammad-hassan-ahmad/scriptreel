@@ -11,25 +11,25 @@
   #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 46%,rgba(0,0,0,.36) 68%,rgba(0,0,0,.55) 100%)}
   #dim{position:absolute;inset:0;background:#000;opacity:0}
   #flash{position:absolute;inset:0;background:#fff;opacity:0}
-  /* Shorts UI covers the top 15% (status bar, search), the right 17% of the lower half and the bottom 20%: no text goes there */
-  #kick{position:absolute;left:64px;top:1416px;background:var(--hot);color:var(--dark);font-weight:800;font-size:34px;line-height:1.2;letter-spacing:.04em;padding:6px 16px}
-  #credit{position:absolute;left:64px;right:190px;top:1480px;white-space:nowrap;font-size:30px;font-weight:700;text-shadow:0 1px 6px #000}
-  #cap{position:absolute;left:64px;right:190px;top:1110px;height:290px;display:flex;flex-wrap:wrap;align-content:center;gap:0 24px;font-weight:900;font-size:118px;line-height:1.06;text-transform:uppercase;letter-spacing:-.01em}
+  /* Measured on an iPhone: Shorts crops about 60px off each side, its icons end at y 210, the buttons start at x 900 in the lower half, the channel name at y 1480. Text stays inside x 104-890, y 230-1470 */
+  #kick{position:absolute;left:104px;top:236px;background:var(--hot);color:var(--dark);font-weight:800;font-size:34px;line-height:1.2;letter-spacing:.04em;padding:6px 16px}
+  #credit{position:absolute;left:104px;right:104px;top:298px;white-space:nowrap;font-size:30px;font-weight:700;text-shadow:0 1px 6px #000}
+  #cap{position:absolute;left:104px;right:190px;top:1130px;height:300px;display:flex;flex-wrap:wrap;align-content:center;gap:0 24px;font-weight:900;font-size:118px;line-height:1.06;text-transform:uppercase;letter-spacing:-.01em}
   #cap span{display:inline-block;-webkit-text-stroke:14px #000;paint-order:stroke fill;transform-origin:50% 70%}
-  #stat{position:absolute;left:64px;right:64px;top:430px;display:none}
+  #stat{position:absolute;left:104px;right:104px;top:430px;display:none}
   #stat b{display:block;font-size:430px;line-height:.86;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   #stat i{display:block;font-style:normal;font-size:74px;font-weight:700;margin-top:22px}
-  #checks{position:absolute;left:64px;top:380px;display:none}
+  #checks{position:absolute;left:104px;top:400px;display:none}
   #checks div{display:flex;align-items:center;gap:26px;font-size:84px;font-weight:800;margin-bottom:26px;background:rgba(0,0,0,.74);padding:18px 34px 18px 22px;width:max-content;transform-origin:0 50%}
   #checks svg{width:74px;height:74px;flex:none} #checks .hot{background:var(--hot);color:var(--dark)}
-  #versus{position:absolute;left:64px;right:64px;top:420px;display:none;font-weight:900;font-size:190px;line-height:1;letter-spacing:-.02em}
+  #versus{position:absolute;left:104px;right:104px;top:420px;display:none;font-weight:900;font-size:190px;line-height:1;letter-spacing:-.02em}
   #versus p{width:max-content;transform-origin:0 50%} #versus p+p{color:var(--hot)} #versus em{display:block;font-style:normal;font-size:150px;margin:4px 0}
   #cover{position:absolute;left:64px;right:64px;top:850px;display:none;font-weight:900;font-size:215px;line-height:.92;letter-spacing:-.025em;text-transform:uppercase;-webkit-text-stroke:18px #000;paint-order:stroke fill}
   #cover em,.hotc{font-style:normal;color:var(--hot)}
-  #outro{position:absolute;inset:0;display:none} #outro .b{position:absolute;left:64px;top:400px;display:flex;align-items:center;gap:30px;font-size:104px;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:12px #000;paint-order:stroke fill;transform-origin:0 50%} #outro img{width:170px;height:170px}
+  #outro{position:absolute;inset:0;display:none} #outro .b{position:absolute;left:104px;top:400px;display:flex;align-items:center;gap:30px;font-size:104px;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:12px #000;paint-order:stroke fill;transform-origin:0 50%} #outro img{width:170px;height:170px}
   #outro .l{position:absolute;right:190px;top:850px;display:flex;align-items:center;gap:22px;background:var(--hot);color:var(--dark);font-size:78px;font-weight:900;padding:16px 30px;text-transform:uppercase} #outro svg{width:92px;height:92px;flex:none;transform-origin:30% 90%} /* sits beside the Shorts like button */
   /* 16:9 */
-  .wide #kick{top:64px} .wide #credit{top:136px;right:64px}
+  .wide #kick{top:64px} .wide #credit{top:136px;right:64px} .wide #kick,.wide #credit,.wide #stat,.wide #checks,.wide #versus,.wide #outro .b{left:64px}
   .wide #cap{left:200px;right:200px;top:800px;height:210px;font-size:104px;justify-content:center}
   .wide #stat{top:230px} .wide #stat b{font-size:360px} .wide #checks{top:230px} .wide #versus{top:240px} .wide #cover{top:220px;right:600px}
 </style></head>
