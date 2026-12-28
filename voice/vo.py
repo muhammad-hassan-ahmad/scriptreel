@@ -129,13 +129,36 @@ def stretch(src, dst, rate):
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-i', src, '-filter:a', f'atempo={rate}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
     return True
 
+def melody(a):
+    """How much the pitch moves (semitones) and how fast it is (words are added by the caller): flat or rushed takes lose."""
+    x = a[::3]; sr = SR // 3; n = int(.04 * sr); out = []
+    for i in range(0, len(x) - n, n // 2):
+        w = x[i:i + n] - x[i:i + n].mean()
+        if np.sqrt((w * w).mean()) < .03: continue
+        c = np.correlate(w, w, 'full')[n - 1:]; lo, hi = sr // 300, sr // 70; k = lo + int(np.argmax(c[lo:hi]))
+        if c[k] > .5 * c[0]: out.append(sr / k)
+    if len(out) < 5: return 0.0
+    o = np.array(out); m = np.median(o); o = o[(o > m * .6) & (o < m * 1.7)]
+    return float(np.std(12 * np.log2(o / m)))
+
 def take(text, s, tmp):
-    """Generate until the STT transcript matches the script exactly (tries the preset's seeds)."""
+    """Generate until the STT transcript matches the script exactly. A preset with "takes" compares that many good takes and keeps the calmest, most melodic one."""
+    good = []; words = len(text.split())
     for seed in P['seeds']:
         seed_all(seed); a = synth(text, s); wavio.write(tmp, SR, a); heard, _ = transcribe(tmp)
-        ok = same(text, heard); print(f'   seed {seed}: {"ok " if ok else "MISS"} | {heard}', flush=True)
-        if ok: return a, seed, True
-    return a, seed, False
+        ok = same(text, heard); rate = words / (len(a) / SR); mel = melody(a) if ok else 0
+        print(f'   seed {seed}: {"ok " if ok else "MISS"} | {heard}' + (f' | {rate:.1f} words/s, pitch {mel:.1f}' if ok else ''), flush=True)
+        if ok: good.append((min(mel, 5) * .4 - rate, a, seed))
+        if len(good) >= P.get('takes', 1): break
+    if not good: return a, seed, False
+    _, a, seed = max(good, key=lambda g: g[0]); return a, seed, True
+
+def sentences(text):  # a one word sentence is too short to voice well, so it stays with the next one
+    out = []
+    for p in re.split(r'(?<=[.?!])\s+', text.strip()):
+        if out and len(out[-1].split()) < 2: out[-1] += ' ' + p
+        else: out.append(p)
+    return out
 
 def vrms(x): v = x[np.abs(x) > 0.02]; return float(np.sqrt((v * v).mean())) if len(v) else 1.0
 
@@ -148,7 +171,7 @@ for row in read_script(A.script):
     s = P['styles'][st]; print(f'{k} [{st}] {text}', flush=True)
     tmp = os.path.join(A.out, f'.{k}_tmp.wav'); final = os.path.join(A.out, f'{k}.wav')
     if s.get('split'):  # punch lines: one full-sentence take each, joined with natural breaths (never splice a run-on take)
-        parts = [p for p in re.split(r'(?<=[.?!])\s+', text) if p.strip()]; clips = []; seeds = []; ok_all = True
+        parts = sentences(text); clips = []; seeds = []; ok_all = True
         for p in parts:
             a, seed, ok = take(p, s, tmp); ok_all &= ok; seeds.append(seed); clips.append((a, s['pause_after_question'] if p.endswith('?') else s['pause']))
         ref = float(np.median([vrms(c) for c, _ in clips])); out = []

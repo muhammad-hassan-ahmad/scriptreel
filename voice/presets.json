@@ -61,5 +61,81 @@
       "AI": "ay-eye"
     },
     "stt_model_portable": "small.en"
+  },
+  "news": {
+    "about": "Calm storyteller for news Shorts: slower, more pitch movement, a real pause after every sentence.",
+    "seeds": [
+      7,
+      21,
+      99,
+      123,
+      5,
+      42,
+      11,
+      64,
+      300,
+      77
+    ],
+    "tts_model": "mlx-community/chatterbox-fp16",
+    "stt_model": "mlx-community/parakeet-tdt-0.6b-v2",
+    "spell": {
+      "USB": "U S B",
+      "MP4": "M P 4",
+      "3D": "3 D",
+      "API": "A P I",
+      "GPU": "G P U",
+      "IMEI": "I M E I",
+      "SKU": "S K U",
+      "AI": "ay-eye"
+    },
+    "stt_model_portable": "small.en",
+    "styles": {
+      "line": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.8,
+        "pace": 0.9,
+        "split": true,
+        "pause": 0.38,
+        "pause_after_question": 0.45
+      },
+      "hook": {
+        "exaggeration": 0.55,
+        "cfg_weight": 0.45,
+        "temperature": 0.8,
+        "pace": 0.94,
+        "split": true,
+        "pause": 0.38,
+        "pause_after_question": 0.45
+      },
+      "slow": {
+        "exaggeration": 0.35,
+        "cfg_weight": 0.4,
+        "temperature": 0.7,
+        "pace": 0.88,
+        "split": true,
+        "pause": 0.38,
+        "pause_after_question": 0.45
+      },
+      "list": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.8,
+        "pace": 0.92,
+        "split": true,
+        "pause": 0.38,
+        "pause_after_question": 0.45
+      },
+      "fast": {
+        "exaggeration": 0.65,
+        "cfg_weight": 0.4,
+        "temperature": 0.8,
+        "pace": 1.0,
+        "split": true,
+        "pause": 0.38,
+        "pause_after_question": 0.45
+      }
+    },
+    "takes": 3
   }
 }

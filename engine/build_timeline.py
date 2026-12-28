@@ -61,7 +61,7 @@ def auto_storyboard(rows):
 
 def news_storyboard(rows):
     # footage mode: tight cuts, no beat-snapping (a gap to the next beat is dead air in a Short)
-    scenes = [{'name': f's{i}', 'line': k, 'lead': 0.08 if i == 0 else 0.1, 'tail': 0.12} for i, (k, _, _) in enumerate(rows)]
+    scenes = [{'name': f's{i}', 'line': k, 'lead': 0.1 if i == 0 else 0.2, 'tail': 0.25} for i, (k, _, _) in enumerate(rows)]
     if len(scenes) > 1: scenes[1].update(drop=True, snap=False)
     scenes[-1].update(finale=True, tail=0.9)
     return {'bpm': 120, 'scenes': scenes, 'events': {}, 'sfx': []}
@@ -158,7 +158,7 @@ if AUTO:  # hits come from the aligned tokens, so unusual words (brand names) ne
     TL['sfx'].sort(key=lambda x: x[0])
 TL['size'] = SIZES[fmt]
 if NEWS:
-    V = json.load(open(f'{proj}/visuals.json')); TL['kicker'] = V.get('kicker', ''); TL['music'] = V.get('music', 0.6); TL['shots'] = []; TL['sfx'] = []; TL['flashes'] = []
+    V = json.load(open(f'{proj}/visuals.json')); TL['kicker'] = V.get('kicker', ''); TL['music'] = V.get('music', 0.6); TL['beat'] = V.get('beat', False); TL['shots'] = []; TL['sfx'] = []; TL['flashes'] = []
     cred = V.get('credits', {}); at = lambda ref: resolve(ref, events)[0]
     for i, (k, st, tx) in enumerate(ROWS):
         shots = V.get('lines', {}).get(k)
