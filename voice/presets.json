@@ -97,7 +97,9 @@
         "pace": 0.9,
         "split": true,
         "pause": 0.38,
-        "pause_after_question": 0.45
+        "pause_after_question": 0.45,
+        "syllables_per_second": 4.4,
+        "pace_min": 0.82
       },
       "hook": {
         "exaggeration": 0.55,
@@ -106,7 +108,9 @@
         "pace": 0.94,
         "split": true,
         "pause": 0.38,
-        "pause_after_question": 0.45
+        "pause_after_question": 0.45,
+        "syllables_per_second": 4.4,
+        "pace_min": 0.82
       },
       "slow": {
         "exaggeration": 0.35,
@@ -115,7 +119,9 @@
         "pace": 0.88,
         "split": true,
         "pause": 0.38,
-        "pause_after_question": 0.45
+        "pause_after_question": 0.45,
+        "syllables_per_second": 4.4,
+        "pace_min": 0.82
       },
       "list": {
         "exaggeration": 0.5,
@@ -124,7 +130,9 @@
         "pace": 0.92,
         "split": true,
         "pause": 0.38,
-        "pause_after_question": 0.45
+        "pause_after_question": 0.45,
+        "syllables_per_second": 4.4,
+        "pace_min": 0.82
       },
       "fast": {
         "exaggeration": 0.65,

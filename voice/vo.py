@@ -61,10 +61,12 @@ def tts_text(t):  # spell acronyms / brand names the way they should be spoken; 
     return spoken(t)
 def same(expected, heard):
     # exact word-by-word match, except brand words (WILD) which may be heard as 1-3 arbitrary tokens
-    e, h = norm(expected), norm(heard)
+    # "$8" in a transcript may have been spoken as "eight" or "eight dollars": the word dollars is then optional
+    e, h = norm(expected), norm(re.sub(r'\$(\d[\d,]*(?:\.\d+)?)(?![\d.,]*\d)(?!\s*(?:bn|[kmbt]|thousand|million|billion|trillion)\b)', r'\1 maybedollars', heard, flags=re.I))
     from functools import lru_cache
     @lru_cache(None)
     def go(i, j):
+        if j < len(h) and h[j] == 'maybedollars' and (go(i, j + 1) or (i < len(e) and e[i] in ('dollar', 'dollars') and go(i + 1, j + 1))): return True
         if i == len(e): return j == len(h)
         if e[i] in WILD: return any(go(i + 1, j + k) for k in (1, 2, 3) if j + k <= len(h)) or go(i + 1, j)
         return j < len(h) and e[i] == h[j] and go(i + 1, j + 1)
@@ -162,6 +164,20 @@ def sentences(text):  # a one word sentence is too short to voice well, so it st
 
 def vrms(x): v = x[np.abs(x) > 0.02]; return float(np.sqrt((v * v).mean())) if len(v) else 1.0
 
+def syllables(text): return sum(max(1, len(re.findall(r'[aeiouy]+', re.sub(r'e$', '', w)))) for w in re.findall(r'[a-z]+', spoken(text).lower()))
+
+def paces(text, a, s):
+    """Speeds to try, best first. With "syllables_per_second" every line is brought to the same calm speed (never below "pace_min"), so no line sounds rushed next to another."""
+    goal = s['pace']
+    if s.get('syllables_per_second'):
+        n = int(.05 * SR); talk = sum(np.abs(a[i:i + n]).max() > .03 for i in range(0, len(a), n)) * .05  # pauses do not count
+        goal = min(1.0, max(s.get('pace_min', .82), s['syllables_per_second'] * talk / syllables(text)))
+    out = []
+    for f in (1, .66, .33):
+        r = round(1 + (goal - 1) * f, 2)
+        if r != 1.0 and r not in out: out.append(r)
+    return out
+
 report_path = os.path.join(A.out, 'words.json')
 R = json.load(open(report_path)) if os.path.exists(report_path) else {}
 only = set(filter(None, A.only.split(',')))
@@ -182,11 +198,12 @@ for row in read_script(A.script):
     else:
         a, seed, ok = take(text, s, tmp)
     a = a / (np.abs(a).max() + 1e-9) * 0.9; wavio.write(final, SR, a.astype(np.float32)); pace = 1.0
-    if s['pace'] != 1.0 and stretch(final, tmp, s['pace']):  # pitch-preserving pace change (slower or 'fast'), kept only if it still transcribes exactly
+    for want in paces(text, a, s):  # pitch-preserving pace change (slower or 'fast'), kept only if it still transcribes exactly; a garbled one tries a gentler step
+        if not stretch(final, tmp, want): break
         _, x = wavio.read(tmp); x = x.astype(np.float32); idx = np.where(np.abs(x) > 0.01)[0]; x = x[max(0, idx[0] - 720): idx[-1] + 1200]
         wavio.write(tmp, SR, x); heard, _ = transcribe(tmp)
-        if same(text, heard): shutil.move(tmp, final); pace = s['pace']
-        else: print(f'   pace {s["pace"]} garbled it ("{heard}"), keeping natural speed', flush=True)
+        if same(text, heard): shutil.move(tmp, final); pace = want; break
+        print(f'   pace {want} garbled it ("{heard}")', flush=True)
     if os.path.exists(tmp): os.remove(tmp)
     heard, words = transcribe(final); sr_, x = wavio.read(final)
     R[k] = dict(text=text, style=st, seed=seed, pace=pace, ok=ok and same(text, heard), heard=heard, dur=round(len(x) / SR, 3), words=words)
