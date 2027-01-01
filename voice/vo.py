@@ -61,10 +61,12 @@ def tts_text(t):  # spell acronyms / brand names the way they should be spoken; 
     return spoken(t)
 def same(expected, heard):
     # exact word-by-word match, except brand words (WILD) which may be heard as 1-3 arbitrary tokens
-    e, h = norm(expected), norm(heard)
+    # "$8" in a transcript may have been spoken as "eight" or "eight dollars": the word dollars is then optional
+    e, h = norm(expected), norm(re.sub(r'\$(\d[\d,]*(?:\.\d+)?)(?![\d.,]*\d)(?!\s*(?:bn|[kmbt]|thousand|million|billion|trillion)\b)', r'\1 maybedollars', heard, flags=re.I))
     from functools import lru_cache
     @lru_cache(None)
     def go(i, j):
+        if j < len(h) and h[j] == 'maybedollars' and (go(i, j + 1) or (i < len(e) and e[i] in ('dollar', 'dollars') and go(i + 1, j + 1))): return True
         if i == len(e): return j == len(h)
         if e[i] in WILD: return any(go(i + 1, j + k) for k in (1, 2, 3) if j + k <= len(h)) or go(i + 1, j)
         return j < len(h) and e[i] == h[j] and go(i + 1, j + 1)
@@ -129,15 +131,52 @@ def stretch(src, dst, rate):
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-i', src, '-filter:a', f'atempo={rate}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
     return True
 
+def melody(a):
+    """How much the pitch moves (semitones) and how fast it is (words are added by the caller): flat or rushed takes lose."""
+    x = a[::3]; sr = SR // 3; n = int(.04 * sr); out = []
+    for i in range(0, len(x) - n, n // 2):
+        w = x[i:i + n] - x[i:i + n].mean()
+        if np.sqrt((w * w).mean()) < .03: continue
+        c = np.correlate(w, w, 'full')[n - 1:]; lo, hi = sr // 300, sr // 70; k = lo + int(np.argmax(c[lo:hi]))
+        if c[k] > .5 * c[0]: out.append(sr / k)
+    if len(out) < 5: return 0.0
+    o = np.array(out); m = np.median(o); o = o[(o > m * .6) & (o < m * 1.7)]
+    return float(np.std(12 * np.log2(o / m)))
+
 def take(text, s, tmp):
-    """Generate until the STT transcript matches the script exactly (tries the preset's seeds)."""
+    """Generate until the STT transcript matches the script exactly. A preset with "takes" compares that many good takes and keeps the calmest, most melodic one."""
+    good = []; words = len(text.split())
     for seed in P['seeds']:
         seed_all(seed); a = synth(text, s); wavio.write(tmp, SR, a); heard, _ = transcribe(tmp)
-        ok = same(text, heard); print(f'   seed {seed}: {"ok " if ok else "MISS"} | {heard}', flush=True)
-        if ok: return a, seed, True
-    return a, seed, False
+        ok = same(text, heard); rate = words / (len(a) / SR); mel = melody(a) if ok else 0
+        print(f'   seed {seed}: {"ok " if ok else "MISS"} | {heard}' + (f' | {rate:.1f} words/s, pitch {mel:.1f}' if ok else ''), flush=True)
+        if ok: good.append((min(mel, 5) * .4 - rate, a, seed))
+        if len(good) >= P.get('takes', 1): break
+    if not good: return a, seed, False
+    _, a, seed = max(good, key=lambda g: g[0]); return a, seed, True
+
+def sentences(text):  # a one word sentence is too short to voice well, so it stays with the next one
+    out = []
+    for p in re.split(r'(?<=[.?!])\s+', text.strip()):
+        if out and len(out[-1].split()) < 2: out[-1] += ' ' + p
+        else: out.append(p)
+    return out
 
 def vrms(x): v = x[np.abs(x) > 0.02]; return float(np.sqrt((v * v).mean())) if len(v) else 1.0
+
+def syllables(text): return sum(max(1, len(re.findall(r'[aeiouy]+', re.sub(r'e$', '', w)))) for w in re.findall(r'[a-z]+', spoken(text).lower()))
+
+def paces(text, a, s):
+    """Speeds to try, best first. With "syllables_per_second" every line is brought to the same calm speed (never below "pace_min"), so no line sounds rushed next to another."""
+    goal = s['pace']
+    if s.get('syllables_per_second'):
+        n = int(.05 * SR); talk = sum(np.abs(a[i:i + n]).max() > .03 for i in range(0, len(a), n)) * .05  # pauses do not count
+        goal = min(1.0, max(s.get('pace_min', .82), s['syllables_per_second'] * talk / syllables(text)))
+    out = []
+    for f in (1, .66, .33):
+        r = round(1 + (goal - 1) * f, 2)
+        if r != 1.0 and r not in out: out.append(r)
+    return out
 
 report_path = os.path.join(A.out, 'words.json')
 R = json.load(open(report_path)) if os.path.exists(report_path) else {}
@@ -148,7 +187,7 @@ for row in read_script(A.script):
     s = P['styles'][st]; print(f'{k} [{st}] {text}', flush=True)
     tmp = os.path.join(A.out, f'.{k}_tmp.wav'); final = os.path.join(A.out, f'{k}.wav')
     if s.get('split'):  # punch lines: one full-sentence take each, joined with natural breaths (never splice a run-on take)
-        parts = [p for p in re.split(r'(?<=[.?!])\s+', text) if p.strip()]; clips = []; seeds = []; ok_all = True
+        parts = sentences(text); clips = []; seeds = []; ok_all = True
         for p in parts:
             a, seed, ok = take(p, s, tmp); ok_all &= ok; seeds.append(seed); clips.append((a, s['pause_after_question'] if p.endswith('?') else s['pause']))
         ref = float(np.median([vrms(c) for c, _ in clips])); out = []
@@ -159,11 +198,12 @@ for row in read_script(A.script):
     else:
         a, seed, ok = take(text, s, tmp)
     a = a / (np.abs(a).max() + 1e-9) * 0.9; wavio.write(final, SR, a.astype(np.float32)); pace = 1.0
-    if s['pace'] != 1.0 and stretch(final, tmp, s['pace']):  # pitch-preserving pace change (slower or 'fast'), kept only if it still transcribes exactly
+    for want in paces(text, a, s):  # pitch-preserving pace change (slower or 'fast'), kept only if it still transcribes exactly; a garbled one tries a gentler step
+        if not stretch(final, tmp, want): break
         _, x = wavio.read(tmp); x = x.astype(np.float32); idx = np.where(np.abs(x) > 0.01)[0]; x = x[max(0, idx[0] - 720): idx[-1] + 1200]
         wavio.write(tmp, SR, x); heard, _ = transcribe(tmp)
-        if same(text, heard): shutil.move(tmp, final); pace = s['pace']
-        else: print(f'   pace {s["pace"]} garbled it ("{heard}"), keeping natural speed', flush=True)
+        if same(text, heard): shutil.move(tmp, final); pace = want; break
+        print(f'   pace {want} garbled it ("{heard}")', flush=True)
     if os.path.exists(tmp): os.remove(tmp)
     heard, words = transcribe(final); sr_, x = wavio.read(final)
     R[k] = dict(text=text, style=st, seed=seed, pace=pace, ok=ok and same(text, heard), heard=heard, dur=round(len(x) / SR, 3), words=words)

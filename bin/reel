@@ -79,14 +79,14 @@ switch (cmd) {
     cpSync(path.join(ROOT, flag('news') ? 'template-news' : flag('auto') ? 'template-auto' : 'template'), dir, { recursive: true }); cpSync(path.join(HOME, 'vendor'), path.join(dir, 'vendor'), { recursive: true });
     console.log(`✓ new film at ${dir}\n  edit script.txt${flag('news') ? ' and visuals.json, put footage in media/' : flag('auto') ? '' : ' (and storyboard.json / film.html)'}, then: reel all ${dirArg}`); break;
   }
-  case 'voice': { needProj(); needSetup(); const only = opt('only'); run(PY, [path.join(ROOT, 'voice/vo.py'), path.join(dir, 'script.txt'), path.join(dir, 'vo'), '--preview', ...(only ? ['--only', only] : [])]); break; }
+  case 'voice': { needProj(); needSetup(); const only = opt('only'); run(PY, [path.join(ROOT, 'voice/vo.py'), path.join(dir, 'script.txt'), path.join(dir, 'vo'), '--preset', isNews() ? 'news' : 'launch', '--preview', ...(only ? ['--only', only] : [])]); break; }
   case 'timeline': { needProj(); needSetup(); timeline(); break; }
   case 'package': { needProj(); needSetup(); pack(); break; }
   case 'stills': stills(); break;
   case 'audio': { needProj(); run('node', [path.join(ROOT, 'engine/synth.mjs'), dir]); break; }
   case 'render': render(); break;
   case 'all': { needProj(); needSetup();
-    run(PY, [path.join(ROOT, 'voice/vo.py'), path.join(dir, 'script.txt'), path.join(dir, 'vo'), '--preview']);
+    run(PY, [path.join(ROOT, 'voice/vo.py'), path.join(dir, 'script.txt'), path.join(dir, 'vo'), '--preset', isNews() ? 'news' : 'launch', '--preview']);
     timeline(); run('node', [path.join(ROOT, 'engine/synth.mjs'), dir]); render(); if (isNews()) pack(); break; }
   case 'doctor': {
     const ok = (c, m) => console.log(`${c ? '✓' : '✗'} ${m}`);
