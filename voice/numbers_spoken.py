@@ -20,7 +20,7 @@ def year(n):
     a, b = divmod(n, 100)
     return whole(n) if n % 1000 < 10 else whole(a) + (' hundred' if b == 0 else ' oh ' + ONES[b] if b < 10 else ' ' + whole(b))
 
-NUM = re.compile(r'(?<![\w.])([$€£₹])?(\d[\d,]*)(?:\.(\d+))?(?:(bn|[kmbt])\b|\s+(thousand|million|billion|trillion)\b)?(\s?%)?(?!\w)', re.I)
+NUM = re.compile(r'(?<![\w.])([$€£₹])?(\d(?:[\d,]*\d)?)(?:\.(\d+))?(?:(bn|[kmbt])\b|\s+(thousand|million|billion|trillion)\b)?(\s?%)?(?!\w)', re.I)
 def spoken(text):
     def one(m):
         cur, i, frac, suf, word, pct = m.groups(); n = int(i.replace(',', ''))
@@ -36,6 +36,6 @@ def spoken(text):
 if __name__ == '__main__':
     for a, b in {'14 orbits in 22.5 hours': 'fourteen orbits in twenty two point five hours', '22 and a half hours': 'twenty two point five hours', 'twenty two and a half hours': 'twenty two point five hours',
                  '$1.5B raised': 'one point five billion dollars raised', '$5 billion': 'five billion dollars', '42% of': 'forty two percent of', 'in 2026.': 'in twenty twenty six.', 'since 2000': 'since two thousand', '1905': 'nineteen oh five',
-                 '1,250 users': 'one thousand two hundred fifty users', '100x faster': '100x faster', 'GPT5 v2': 'GPT5 v2', '7 or 8': 'seven or eight', 'a day and a half': 'a day and a half'}.items():
+                 '1,250 users': 'one thousand two hundred fifty users', '100x faster': '100x faster', 'GPT5 v2': 'GPT5 v2', '7 or 8': 'seven or eight', 'in 1976, and': 'in nineteen seventy six, and', '8, 9': 'eight, nine', 'a day and a half': 'a day and a half'}.items():
         assert spoken(a) == b, (a, spoken(a), b)
     print('ok')
